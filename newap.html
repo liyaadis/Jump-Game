@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jump Game</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: linear-gradient(skyblue, white);
+        font-family: Arial, sans-serif;
+    }
+
+    #game {
+        width: 800px;
+        height: 300px;
+        border: 3px solid #333;
+        position: relative;
+        overflow: hidden;
+        background: #c8f0ff;
+    }
+
+    #ground {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 40px;
+        background: #4caf50;
+    }
+
+    #player {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        background: crimson;
+        bottom: 40px;
+        left: 80px;
+        border-radius: 8px;
+    }
+
+    #obstacle {
+        position: absolute;
+        width: 30px;
+        height: 50px;
+        background: #222;
+        bottom: 40px;
+        right: -30px;
+    }
+
+    #score {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    #gameOver {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        top: 100px;
+        font-size: 40px;
+        font-weight: bold;
+        color: red;
+        display: none;
+    }
+
+    #restartBtn {
+        position: absolute;
+        top: 170px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 20px;
+        font-size: 18px;
+        display: none;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div id="game">
+    <div id="score">Score: 0</div>
+    <div id="player"></div>
+    <div id="obstacle"></div>
+    <div id="ground"></div>
+    <div id="gameOver">GAME OVER</div>
+    <button id="restartBtn">Restart</button>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const obstacle = document.getElementById("obstacle");
+const scoreDisplay = document.getElementById("score");
+const gameOverText = document.getElementById("gameOver");
+const restartBtn = document.getElementById("restartBtn");
+
+let jumping = false;
+let velocityY = 0;
+let gravity = 0.8;
+let playerY = 40;
+
+let obstacleX = 800;
+let score = 0;
+let speed = 6;
+let gameRunning = true;
+
+function jump() {
+    if (!jumping && gameRunning) {
+        jumping = true;
+        velocityY = 14;
+    }
+}
+
+document.addEventListener("keydown", e => {
+    if (e.code === "Space" || e.code === "ArrowUp") {
+        jump();
+    }
+});
+
+document.addEventListener("click", jump);
+
+function gameLoop() {
+    if (!gameRunning) return;
+
+    velocityY -= gravity;
+    playerY += velocityY;
+
+    if (playerY <= 40) {
+        playerY = 40;
+        velocityY = 0;
+        jumping = false;
+    }
+
+    player.style.bottom = playerY + "px";
+
+    obstacleX -= speed;
+
+    if (obstacleX < -30) {
+        obstacleX = 800 + Math.random() * 300;
+        score++;
+        speed += 0.2;
+        scoreDisplay.textContent = "Score: " + score;
+    }
+
+    obstacle.style.left = obstacleX + "px";
+
+    const playerRect = {
+        left: 80,
+        right: 120,
+        bottom: playerY,
+        top: playerY + 40
+    };
+
+    const obstacleRect = {
+        left: obstacleX,
+        right: obstacleX + 30,
+        bottom: 40,
+        top: 90
+    };
+
+    if (
+        playerRect.right > obstacleRect.left &&
+        playerRect.left < obstacleRect.right &&
+        playerRect.bottom < obstacleRect.top
+    ) {
+        endGame();
+        return;
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+function endGame() {
+    gameRunning = false;
+    gameOverText.style.display = "block";
+    restartBtn.style.display = "block";
+}
+
+restartBtn.addEventListener("click", () => {
+    score = 0;
+    speed = 6;
+    obstacleX = 800;
+    playerY = 40;
+    velocityY = 0;
+    gameRunning = true;
+
+    scoreDisplay.textContent = "Score: 0";
+    gameOverText.style.display = "none";
+    restartBtn.style.display = "none";
+
+    gameLoop();
+});
+
+gameLoop();
+</script>
+
+</body>
+</html>
